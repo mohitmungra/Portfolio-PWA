@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWA Icon Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0a0f, #1a1a26);
+            color: #fff;
+            padding: 2rem;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: rgba(18, 18, 26, 0.9);
+            border: 2px solid #00f0ff;
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 900px;
+            box-shadow: 0 0 50px rgba(0, 240, 255, 0.3);
+        }
+        h1 {
+            text-align: center;
+            background: linear-gradient(135deg, #00f0ff, #ff006e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2rem;
+        }
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        .preview-item {
+            text-align: center;
+        }
+        .preview-item img {
+            width: 100%;
+            border: 2px solid #00f0ff;
+            border-radius: 10px;
+            background: #0a0a0f;
+        }
+        .btn {
+            background: linear-gradient(135deg, #00f0ff, #8338ec);
+            border: none;
+            color: #0a0a0f;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 PWA Icon Generator</h1>
+        <button class="btn" onclick="generateIcons()">Generate All Icons</button>
+        <div id="preview" class="preview-grid"></div>
+    </div>
+    <canvas id="canvas" style="display:none"></canvas>
+    <script>
+        const sizes = [16, 32, 57, 60, 72, 76, 96, 114, 120, 128, 144, 152, 180, 192, 384, 512];
+        
+        function generateIcons() {
+            const preview = document.getElementById('preview');
+            preview.innerHTML = '';
+            
+            sizes.forEach(size => {
+                const canvas = document.getElementById('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                
+                const gradient = ctx.createLinearGradient(0, 0, size, size);
+                gradient.addColorStop(0, '#00f0ff');
+                gradient.addColorStop(0.5, '#8338ec');
+                gradient.addColorStop(1, '#ff006e');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, size, size);
+                
+                ctx.fillStyle = '#0a0a0f';
+                ctx.font = `bold ${size * 0.4}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('MM', size / 2, size / 2);
+                
+                const dataUrl = canvas.toDataURL('image/png');
+                const item = document.createElement('div');
+                item.className = 'preview-item';
+                item.innerHTML = `
+                    <img src="${dataUrl}">
+                    <p style="margin-top:0.5rem;font-size:0.8rem;color:#00f0ff;">${size}x${size}</p>
+                    <a href="${dataUrl}" download="icon-${size}x${size}.png" 
+                       style="color:#00f0ff;font-size:0.85rem;">Download</a>
+                `;
+                preview.appendChild(item);
+            });
+        }
+        
+        window.addEventListener('load', generateIcons);
+    </script>
+</body>
+</html>
